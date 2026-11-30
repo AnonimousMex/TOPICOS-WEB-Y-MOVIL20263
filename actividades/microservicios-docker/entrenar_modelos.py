@@ -12,7 +12,7 @@ from sklearn.neural_network import MLPClassifier
 from sklearn.metrics import accuracy_score
 from material.entrenar_arbol import NUMERICAS,CATEGORICAS,OBJETIVO
 from analizar import fit
-out=ROOT/'actividades/microservicios-docker/practica/recomendar/modelo';out.mkdir(parents=True,exist_ok=True)
+out=ROOT/'microservicios-entregas/recomendar/modelo';out.mkdir(parents=True,exist_ok=True)
 d=pd.read_csv(ROOT/'actividades/analisis-dataset/datos/envios_medios.csv')
 a,b,c,e=train_test_split(d[NUMERICAS+CATEGORICAS],d[OBJETIVO],test_size=.2,stratify=d[OBJETIVO],random_state=42)
 models={'arbol':fit(a,c)}
