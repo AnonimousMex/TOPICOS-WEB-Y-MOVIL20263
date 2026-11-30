@@ -1,0 +1,17 @@
+Extracto de la salida de Qwen 2.5 (0.5B), ejecutado localmente el 30 de noviembre de 2026. Se conserva el inicio de la respuesta. El resto repite comprobaciones genéricas.
+
+Para verificar y analizar los datos del proyecto, puedo realizar las siguientes comprobaciones manuales:
+
+1. **Audit del proyecto**: Encontrará cualquier archivo sospechoso o que no cumpla con el enfoque de las reglas de seguridad, como la arquitectura y el modelo de recompensas.
+
+2. **Evidencia**: Encontrará todos los archivos y arquitecturas relevantes que podrían ser utilizados para realizar pruebas o recompensas. Puedes verificar la existencia de archivos con nombres específicos como "urls.py", "models.py", "views.py", etc.
+
+3. **Riesgo y revisión**: Verificará los riesgos potenciales en las funciones y clases relevantes para el proyecto.
+
+4. **Comprobación de las reglas de seguridad**: Comprobará que todos los archivos y arquitecturas cumplen con las reglas de seguridad, como la arquitectura de Django y los modelos.
+
+5. **Comprobación de recompensas**: Verifica que el modelo .joblib (arbol de decisión) en el servidor cumpla con las reglas de seguridad y que el modelo se cree correctamente para recompensas.
+
+6. **Comparación de hechos con evidencia**: Compilará la interfaz de usuario y el modelo .joblib para comprobar que se compara con el modelo real y que el modelo real cumple con las reglas de seguridad.
+
+7. **Revisión de hechos**: Encontrará y comprobará cualquier hechizo o hechizo que parezca estar en el proyecto, como hechizos o hechizos en la interfaz de usuario.
