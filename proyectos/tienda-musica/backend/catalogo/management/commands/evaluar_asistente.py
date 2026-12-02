@@ -2,6 +2,7 @@
 
 Uso: python manage.py evaluar_asistente
 """
+from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
 from catalogo.asistente import Peticion, responder
@@ -44,6 +45,7 @@ class Command(BaseCommand):
     help = "Evalúa el asistente con casos esperados."
 
     def handle(self, *args, **opciones):
+        settings.LLM_ACTIVO = False  # se evalúan las decisiones de las capas, que son deterministas
         fallos = 0
         for mensaje, esperada, comprobar, descripcion in CASOS:
             r = responder(mensaje)

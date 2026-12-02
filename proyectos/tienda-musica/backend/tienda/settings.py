@@ -127,6 +127,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # ---------------------------------------------------------------- Correo (ver catalogo/correos.py)
 import os  # noqa: E402
+import sys  # noqa: E402
 
 
 def _cargar_env():
@@ -150,4 +151,10 @@ EMAIL_USE_TLS = os.environ.get("TESITURA_SMTP_TLS", "1") == "1"
 DEFAULT_FROM_EMAIL = os.environ.get("TESITURA_SMTP_FROM", "Tesitura <no-responder@tesitura.local>")
 # Interruptor del asistente: TESITURA_ASISTENTE=off lo apaga (responde 503) sin afectar catálogo, recomendador, compras ni cuentas.
 ASISTENTE_ACTIVO = os.environ.get("TESITURA_ASISTENTE", "on").strip().lower() != "off"
+# RAG + LLM local con Ollama. TESITURA_LLM=off vuelve a las respuestas base. En las pruebas va apagado.
+LLM_ACTIVO = os.environ.get("TESITURA_LLM", "on").strip().lower() != "off" and sys.argv[1:2] != ["test"]
+LLM_URL = os.environ.get("TESITURA_LLM_URL", "http://localhost:11434")
+LLM_MODELO = os.environ.get("TESITURA_LLM_MODELO", "qwen2.5:7b")
+EMBED_MODELO = os.environ.get("TESITURA_EMBED_MODELO", "bge-m3")
+LLM_ESPERA = float(os.environ.get("TESITURA_LLM_ESPERA", "12"))  # la app espera 15 s
 TOKEN_ADMIN = os.environ.get("TESITURA_ADMIN_TOKEN", "")  # permite ver métricas del asistente y documentos internos

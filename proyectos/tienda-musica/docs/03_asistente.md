@@ -32,3 +32,25 @@ Responde sobre productos, ofertas, cuidados, envíos y folios dentro del dominio
 
 ## Reentrenar
 `python ml/entrenar_asistente.py` regenera `ml/modelos/asistente.joblib` a partir de `intenciones.csv`.
+
+## Asistente con RAG y LLM local
+
+El asistente conversa con un modelo de lenguaje que corre en la misma computadora (Ollama), sin servicios de paga.
+
+1. Las capas de siempre deciden la intención, los permisos y los datos.
+2. **Recuperación (RAG):** `bge-m3` convierte la pregunta y el corpus público en vectores y trae los fragmentos más parecidos por significado. También se agregan los productos encontrados en la base.
+3. **Generación:** `qwen2.5:7b` redacta la respuesta usando solo esa evidencia y los últimos tres turnos.
+4. **Verificación:** si el texto trae una cifra que no está en la evidencia, se descarta.
+5. **Respaldo:** si Ollama está apagado o tarda más de 12 s, sale la respuesta base.
+
+Folios, pedidos, embalaje, escalamiento a una persona y bloqueos de seguridad **no pasan por el modelo**.
+
+```bash
+ollama pull qwen2.5:7b && ollama pull bge-m3   # una sola vez (unos 6 GB)
+ollama serve                                    # en otra terminal
+cd backend && ./.venv/bin/python manage.py calentar_ia
+```
+
+Se apaga con `TESITURA_LLM=off`. Se cambia de modelo con `TESITURA_LLM_MODELO`.
+
+Límites: el modelo puede redactar de más aunque tenga la evidencia; la verificación solo revisa cifras, no cada afirmación.

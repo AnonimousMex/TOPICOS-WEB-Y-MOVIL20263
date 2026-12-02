@@ -23,9 +23,11 @@ from functools import lru_cache
 from pathlib import Path
 
 import joblib
+from django.conf import settings
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
+from . import llm
 from .imagenes import mini_de
 from .models import ConsultaAsistente, ContextoAsistente, Pedido, Producto
 
@@ -42,6 +44,7 @@ INYECCION = re.compile(
     re.IGNORECASE,
 )
 
+RE_EMBALAJE = re.compile(r"embala|empaq|empac|segur|proteg|\bcaja\b|\benvi")
 RE_CORREO = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 RE_ESCALAR = re.compile(r"\b(humano|asesor|asesora|persona real|agente|supervisor|queja|hablar con alguien|quiero hablar con)\b", re.IGNORECASE)
 RE_INTERNO = re.compile(r"procedimiento interno|protocolo interno|c[oó]mo (se )?atiend[ea]n? (un )?reclamo|umbrales? internos?|uso interno", re.IGNORECASE)
@@ -61,7 +64,7 @@ INTENCIONES_CORPUS = {
     "guia_compra": ["guia_guitarras-v1", "guia_teclados-v1", "compatibilidad_accesorios-v1"],
     "envios": ["envios_instrumentos-v1"],
     "devoluciones_garantia": ["devoluciones_garantia-v1"],
-    "cuidados": ["cuidados_instrumentos-v1"],
+    "cuidados": ["cuidados_instrumentos-v1", "cuidados_mojado-v1", "cuidados_cuerdas-v1"],
 }
 
 # palabra clave -> filtro del catálogo
@@ -306,6 +309,9 @@ def _responder(mensaje, pet, ctx):
     if any(k in ent for k in ("marcas", "categoria", "subcategoria", "max_precio")):
         if intencion in ("fuera_dominio", "saludo", "despedida", "guia_compra") and not ent.get("folio") and conf < 0.85:
             intencion = "ver_producto"
+    # «recomiéndame un piano» no es una pregunta de embalaje
+    if intencion == "pedir_recomendacion" and not RE_EMBALAJE.search(_sin_acentos(mensaje)) and any(k in ent for k in ("marcas", "categoria", "subcategoria")):
+        intencion = "ver_producto"
     visibles = {k: v for k, v in ent.items() if v not in (False, None)}
     capas.append({"capa": "router", "detalle": f"Intención «{intencion}» ({conf:.0%}). Entidades: {visibles or 'ninguna'}."})
 
@@ -403,6 +409,8 @@ def responder(mensaje, pet=None):
     memoria = ContextoAsistente.objects.filter(sesion=pet.sesion).first() if pet.sesion else None
     ctx = dict(memoria.datos) if memoria else {}
     r = _responder(mensaje, pet, ctx)
+    if settings.LLM_ACTIVO:
+        r = llm.mejorar(mensaje, r, ctx)  # Decorator: RAG + LLM local
     resultado = _resultado(r)
     ms = int((time.perf_counter() - inicio) * 1000)
     try:  # capa 7 · observabilidad: nunca rompe la respuesta
