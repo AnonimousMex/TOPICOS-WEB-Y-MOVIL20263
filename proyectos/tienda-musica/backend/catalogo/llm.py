@@ -24,6 +24,7 @@ DUDOSAS = {"no_entendido", "fuera_dominio"}  # solo se redactan si el RAG encuen
 FRAGMENTOS = 3
 MINIMO = 0.35        # similitud mínima para pasar un fragmento al modelo
 MINIMO_DUDOSA = 0.52  # exigencia mayor cuando el router no reconoció la pregunta
+RE_SUPONE = re.compile(r"\b(generalmente|normalmente|por lo general|usualmente|suelen?|en la mayor[ií]a)\b", re.IGNORECASE)
 RE_SEGUIMIENTO = re.compile(r"\b(esos?|esas?|estos?|estas?|ellos|ellas|cu[aá]l)\b", re.IGNORECASE)
 
 INSTRUCCIONES = """Eres Tes, el asistente de Tesitura, una tienda de instrumentos musicales en México.
@@ -33,6 +34,7 @@ Reglas:
 - No inventes precios, plazos, descuentos, políticas ni productos.
 - Nunca digas que la tienda no vende algo si está en los tipos que sí vende.
 - Si la EVIDENCIA no explica justo lo que preguntan, di que no tienes ese dato; no des pasos de tu cuenta.
+- Nunca digas «generalmente», «normalmente» ni «suele»: esta tienda solo afirma lo que está en la EVIDENCIA. Si ahí dice que algo no se promete, dilo tal cual.
 - Nunca decidas el embalaje ni el seguro: eso lo calcula el recomendador en «Envío protegido».
 - Si preguntan algo ajeno a la tienda, dilo con amabilidad y ofrece ayuda de la tienda.
 - Si hay productos, la app ya muestra sus tarjetas: comenta cuál conviene y por qué, sin repetir toda la lista.
@@ -148,6 +150,9 @@ def mejorar(mensaje, r, ctx):
         r["capas"].append({"capa": "LLM", "detalle": "El modelo local no respondió; se usa la respuesta base."})
         return r
     nuevas = inventa_cifras(texto, evidencia + " " + mensaje + " " + " ".join(a + " " + b for a, b in historial))
+    if RE_SUPONE.search(texto):
+        r["capas"].append({"capa": "verificación", "detalle": "Se descartó el texto del modelo (suponía una política que no está en la evidencia)."})
+        return r
     if not texto or len(texto) > 900 or nuevas:
         r["capas"].append({"capa": "verificación", "detalle": f"Se descartó el texto del modelo (cifras sin respaldo: {', '.join(nuevas) or 'ninguna'})."})
         return r

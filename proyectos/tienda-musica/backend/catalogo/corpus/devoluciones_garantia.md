@@ -1,9 +1,14 @@
-# Devoluciones y garantía — política simulada
+# Devoluciones y garantía
 
 **Estado:** simulación académica; no aprobado para producción.  
 **Audiencia:** comprador (índice de prueba).  
-**Versión:** 1  
-**Fecha:** 2026-11-14  
-**Responsable de la propuesta:** Diego Rivera Cisneros, 22121364.
+**Fecha:** 2026-12-02  
+**Responsable:** Diego Rivera Cisneros, 22121364.
 
-Este documento académico no establece una garantía comercial. Una devolución y una atención por defecto pueden seguir procedimientos distintos, según la política vigente y las obligaciones aplicables al negocio. El asistente no debe prometer aceptación automática, reembolso inmediato ni un número de días sin una fuente aprobada. En el ejemplo, la solicitud se inicia por una API autenticada con el identificador del pedido y el motivo; soporte revisa el caso. Falta incorporar la política contractual aprobada, sus condiciones y excepciones antes de publicar este contenido en una tienda.
+## Devoluciones y reembolsos (demostración)
+
+En esta tienda de demostración no se promete reembolso, cambio ni un número de días para devolver. Cada solicitud la revisa una persona de soporte con tu folio y el motivo, y solo soporte puede decir si procede. Por el chat no se puede asegurar que te devuelvan el dinero. Para hablar con alguien escribe «quiero hablar con una persona».
+
+## Garantía y fallas del producto
+
+Esta demostración no tiene una garantía comercial definida, ni duración ni cobertura prometida. Si tu producto tiene una falla, deja de usarlo si es eléctrica, anota qué pasa y contacta a soporte con tu folio para que revisen el caso.

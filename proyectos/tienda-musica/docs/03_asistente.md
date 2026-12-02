@@ -3,7 +3,7 @@
 Responde sobre productos, ofertas, cuidados, envíos y folios dentro del dominio de la tienda. **Nunca decide el embalaje**: remite al recomendador o lee lo ya registrado en un folio.
 
 ## Cómo entiende lo que se escribe
-1. **Intenciones:** un clasificador entrenado con **746 frases** propias (`ml/datos/intenciones.csv`) reconoce **12 intenciones**: `ver_producto`, `guia_compra`, `cuidados`, `explicar_recomendacion`, `pedir_recomendacion`, `envios`, `devoluciones_garantia`, `fuera_dominio`, `consulta_folio`, `ofertas`, `saludo` y `despedida`.
+1. **Intenciones:** un clasificador entrenado con **778 frases** propias (`ml/datos/intenciones.csv`) reconoce **12 intenciones**: `ver_producto`, `guia_compra`, `cuidados`, `explicar_recomendacion`, `pedir_recomendacion`, `envios`, `devoluciones_garantia`, `fuera_dominio`, `consulta_folio`, `ofertas`, `saludo` y `despedida`.
 2. **Representación:** TF-IDF (palabras de 1–2 y caracteres de 2–5) convierte el texto en números.
 3. **Clasificador:** regresión logística con clases balanceadas. Validación cruzada por grupos ≈ 0.78 (dataset propio, no usuarios reales).
 4. **Entidades:** folio, marca, categoría y presupuesto, extraídas del texto.

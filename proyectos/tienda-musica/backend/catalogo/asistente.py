@@ -61,10 +61,10 @@ class Peticion:
 
 
 INTENCIONES_CORPUS = {
-    "guia_compra": ["guia_guitarras-v1", "guia_teclados-v1", "compatibilidad_accesorios-v1"],
-    "envios": ["envios_instrumentos-v1"],
-    "devoluciones_garantia": ["devoluciones_garantia-v1"],
-    "cuidados": ["cuidados_instrumentos-v1", "cuidados_mojado-v1", "cuidados_cuerdas-v1"],
+    "guia_compra": ["guia_guitarras-v1", "guia_teclados-v1", "compatibilidad_accesorios-v1", "pagos-v1", "cuenta-v1", "folio-v1", "guia_principiante-v1", "guia_violin-v1"],
+    "envios": ["envios_instrumentos-v1", "envios_recepcion-v1", "envios_embalaje-v1"],
+    "devoluciones_garantia": ["devoluciones_garantia-v1", "garantia_fallas-v1"],
+    "cuidados": ["cuidados_instrumentos-v1", "cuidados_mojado-v1", "cuidados_cuerdas-v1", "cuidados_afinacion-v1"],
 }
 
 # palabra clave -> filtro del catálogo
