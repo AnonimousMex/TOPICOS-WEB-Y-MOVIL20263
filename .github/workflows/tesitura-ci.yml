@@ -1,0 +1,90 @@
+name: Tesitura CI
+
+on:
+  push:
+    branches: [main]
+    paths: ["proyectos/tienda-musica/**", ".github/workflows/tesitura-*.yml"]
+    tags: ["tesitura-v*"]
+  pull_request:
+    branches: [main]
+    paths: ["proyectos/tienda-musica/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PROYECTO: proyectos/tienda-musica
+
+jobs:
+  backend:
+    name: Backend (Django + pruebas)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: proyectos/tienda-musica/backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: proyectos/tienda-musica/backend/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Revisar configuración de Django
+        run: python manage.py check
+      - name: Migraciones al día
+        run: python manage.py makemigrations --check --dry-run
+      - name: Pruebas del backend
+        run: python manage.py test --verbosity 2
+      - name: Evaluar el asistente (casos de referencia)
+        run: python manage.py evaluar_asistente
+
+  flutter:
+    name: Flutter (análisis + pruebas)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: proyectos/tienda-musica/app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+
+  apk:
+    name: APK release
+    needs: [backend, flutter]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/tesitura-v') || github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: proyectos/tienda-musica/app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: "Construir APK (apunta al emulador, 10.0.2.2:8001)"
+        run: flutter build apk --release --dart-define=API_URL=http://10.0.2.2:8001/api
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tesitura-Android
+          path: proyectos/tienda-musica/app/build/app/outputs/flutter-apk/app-release.apk
+      - name: Publicar en la Release del tag
+        if: startsWith(github.ref, 'refs/tags/tesitura-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: proyectos/tienda-musica/app/build/app/outputs/flutter-apk/app-release.apk
