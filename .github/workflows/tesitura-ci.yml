@@ -37,6 +37,8 @@ jobs:
         run: python manage.py makemigrations --check --dry-run
       - name: Pruebas del backend
         run: python manage.py test --verbosity 2
+      - name: Crear la base y cargar el catálogo
+        run: python manage.py migrate --noinput && python manage.py cargar_datos
       - name: Evaluar el asistente (casos de referencia)
         run: python manage.py evaluar_asistente
 
