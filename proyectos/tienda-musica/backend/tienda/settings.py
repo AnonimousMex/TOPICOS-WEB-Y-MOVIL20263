@@ -156,5 +156,5 @@ LLM_ACTIVO = os.environ.get("TESITURA_LLM", "on").strip().lower() != "off" and s
 LLM_URL = os.environ.get("TESITURA_LLM_URL", "http://localhost:11434")
 LLM_MODELO = os.environ.get("TESITURA_LLM_MODELO", "qwen2.5:7b")
 EMBED_MODELO = os.environ.get("TESITURA_EMBED_MODELO", "bge-m3")
-LLM_ESPERA = float(os.environ.get("TESITURA_LLM_ESPERA", "12"))  # la app espera 15 s
+LLM_ESPERA = float(os.environ.get("TESITURA_LLM_ESPERA", "13"))  # la app espera 15 s
 TOKEN_ADMIN = os.environ.get("TESITURA_ADMIN_TOKEN", "")  # permite ver métricas del asistente y documentos internos

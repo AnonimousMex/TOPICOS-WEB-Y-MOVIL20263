@@ -28,7 +28,7 @@ RE_SEGUIMIENTO = re.compile(r"\b(esos?|esas?|estos?|estas?|ellos|ellas|cu[aá]l)
 
 INSTRUCCIONES = """Eres Tes, el asistente de Tesitura, una tienda de instrumentos musicales en México.
 Reglas:
-- Contesta en español de México, con trato cercano y natural, en 2 a 4 frases. Sin listas largas.
+- Contesta en español de México, con trato cercano y natural, en un solo párrafo de máximo 60 palabras. Nunca uses listas ni viñetas.
 - Usa SOLO los datos de EVIDENCIA. Si ahí no está la respuesta, dilo con honestidad y sugiere escribir «quiero hablar con una persona».
 - No inventes precios, plazos, descuentos, políticas ni productos.
 - Nunca digas que la tienda no vende algo si está en los tipos que sí vende.
@@ -77,7 +77,7 @@ def _ficha(p):
     texto = f"- {p.nombre} ({p.marca}, {p.subcategoria or p.categoria}): ${float(p.precio_mxn):,.0f} MXN"
     if p.precio_original_mxn:
         texto += f", antes ${float(p.precio_original_mxn):,.0f}"
-    texto += f", calificación {p.rating}, {p.existencias} en existencia"
+    texto += f", calificación {p.rating}, " + ("disponible" if p.existencias else "agotado")
     if p.envio_gratis:
         texto += ", envío gratis"
     return texto + (f". {p.descripcion[:160]}" if p.descripcion else "")
@@ -89,13 +89,13 @@ def _fichas(ids):
 
 
 def _numeros(texto):
+    texto = re.sub(r"(?m)^\s*\d{1,2}[.)]\s+", "", texto)  # «1. Afloja…» no es una cifra, ni al revisar ni al permitir
     return {n.replace(",", "").rstrip(".").removesuffix(".00") for n in re.findall(r"\d[\d,]*(?:\.\d+)?", texto)}
 
 
 def inventa_cifras(respuesta, permitido):
     """Cifras de la respuesta que no vienen de la evidencia ni de la conversación."""
-    sin_vinetas = re.sub(r"(?m)^\s*\d{1,2}[.)]\s+", "", respuesta)  # «1. Afloja…» no es una cifra
-    return sorted(_numeros(sin_vinetas) - _numeros(permitido))
+    return sorted(_numeros(respuesta) - _numeros(permitido))
 
 
 def _redactar(mensaje, evidencia, historial):
@@ -104,7 +104,7 @@ def _redactar(mensaje, evidencia, historial):
         mensajes += [{"role": "user", "content": pregunta}, {"role": "assistant", "content": respuesta}]
     mensajes.append({"role": "user", "content": f"EVIDENCIA:\n{evidencia}\n\nPREGUNTA DEL CLIENTE: {mensaje}"})
     salida = _post("/api/chat", {"model": settings.LLM_MODELO, "messages": mensajes, "stream": False,
-                                 "keep_alive": "30m", "options": {"temperature": 0.2, "num_predict": 220}},
+                                 "keep_alive": "30m", "options": {"temperature": 0.2, "num_predict": 170}},
                    settings.LLM_ESPERA)
     return salida["message"]["content"].strip()
 
@@ -121,7 +121,9 @@ def mejorar(mensaje, r, ctx):
     try:
         encontrados = []
         if intencion not in SOCIALES:
-            consulta = mensaje if len(mensaje.split()) > 6 or not historial else f"{historial[-1][0]} {mensaje}"
+            # solo un «¿y…?» o «¿cuál de esos?» arrastra la pregunta anterior; una pregunta nueva se busca sola
+            sigue = historial and (mensaje.lower().lstrip("¿ ").startswith("y ") or RE_SEGUIMIENTO.search(mensaje))
+            consulta = f"{historial[-1][0]} {mensaje}" if sigue else mensaje
             encontrados = recuperar(consulta, MINIMO_DUDOSA if intencion in DUDOSAS else MINIMO)
         ids = [p["id"] for p in r.get("productos", [])]
         anteriores = [i for i in ctx.get("ultimos_productos", []) if i not in ids]

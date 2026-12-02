@@ -41,7 +41,7 @@ El asistente conversa con un modelo de lenguaje que corre en la misma computador
 2. **Recuperación (RAG):** `bge-m3` convierte la pregunta y el corpus público en vectores y trae los fragmentos más parecidos por significado. También se agregan los productos encontrados en la base.
 3. **Generación:** `qwen2.5:7b` redacta la respuesta usando solo esa evidencia y los últimos tres turnos.
 4. **Verificación:** si el texto trae una cifra que no está en la evidencia, se descarta.
-5. **Respaldo:** si Ollama está apagado o tarda más de 12 s, sale la respuesta base.
+5. **Respaldo:** si Ollama está apagado o tarda más de 13 s, sale la respuesta base.
 
 Folios, pedidos, embalaje, escalamiento a una persona y bloqueos de seguridad **no pasan por el modelo**.
 
